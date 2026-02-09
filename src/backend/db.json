@@ -1,0 +1,29 @@
+{
+  "students": [
+    {
+      "id": "cc3d",
+      "name": "Deep Thakre",
+      "email": "Deep@gmail.com"
+    },
+    {
+      "id": "8aee",
+      "name": "ritik ",
+      "email": "rk@gmail.com"
+    },
+    {
+      "id": "2370",
+      "name": "Abhishek ",
+      "email": "Ab@gmail.com"
+    },
+    {
+      "id": "44ab",
+      "name": "sameer",
+      "email": "sam@gmail.com"
+    },
+    {
+      "id": "f264",
+      "name": "mukul sir",
+      "email": "mk@gmil.com"
+    }
+  ]
+}
