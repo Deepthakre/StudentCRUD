@@ -2,7 +2,9 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import "./AddStudent.css";
 
-function Addstudent() {
+const API_URL = import.meta.env.VITE_API_URL;
+
+function AddStudent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,20 +14,25 @@ function Addstudent() {
     setLoading(true);
 
     try {
-      await fetch("http://localhost:5000/students", {
+      const res = await fetch(`${API_URL}/students`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email }),
       });
 
-      toast.success(" Student added successfully", {
+      if (!res.ok) {
+        throw new Error("Failed to add student");
+      }
+
+      toast.success("Student added successfully", {
         position: "bottom-center",
       });
 
       setName("");
       setEmail("");
     } catch (err) {
-      toast.error(" Something went wrong", {
+      console.error(err);
+      toast.error("Something went wrong", {
         position: "bottom-center",
       });
     } finally {
@@ -71,4 +78,4 @@ function Addstudent() {
   );
 }
 
-export default Addstudent;
+export default AddStudent;

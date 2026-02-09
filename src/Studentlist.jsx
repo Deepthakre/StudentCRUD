@@ -4,6 +4,8 @@ import { toast } from "react-toastify";
 import "./spinner.css";
 import "./StudentList.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 function StudentList() {
   const navigate = useNavigate();
 
@@ -12,18 +14,20 @@ function StudentList() {
 
   // GET students
   useEffect(() => {
-    setLoading(true);
-
-    fetch("http://localhost:5000/students")
-      .then((res) => res.json())
-      .then((data) => {
-        setStudents(data);
-        setLoading(false);
+    fetch(`${API_URL}/students`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch students");
+        }
+        return res.json();
       })
+      .then((data) => setStudents(data))
       .catch((err) => {
-        console.error("Error fetching students:", err);
-        setLoading(false);
-      });
+        console.error(err);
+        toast.error("Failed to load students");
+        setStudents([]);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   // DELETE student
@@ -33,12 +37,21 @@ function StudentList() {
     );
     if (!confirmDelete) return;
 
-    await fetch(`http://localhost:5000/students/${student.id}`, {
-      method: "DELETE",
-    });
+    try {
+      const res = await fetch(`${API_URL}/students/${student.id}`, {
+        method: "DELETE",
+      });
 
-    setStudents(students.filter((s) => s.id !== student.id));
-    toast.success(" Student deleted successfully");
+      if (!res.ok) {
+        throw new Error("Delete failed");
+      }
+
+      setStudents((prev) => prev.filter((s) => s.id !== student.id));
+      toast.success("Student deleted successfully");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete student");
+    }
   };
 
   return (
@@ -96,7 +109,7 @@ function StudentList() {
         </table>
       )}
 
-      {/* Data not found */}
+      {/* No data */}
       {!loading && students.length === 0 && (
         <p className="no-data">🚫 Data not found</p>
       )}

@@ -3,17 +3,26 @@ import { useNavigate } from "react-router-dom";
 import Loader from "./Loader";
 import "./Dashboard.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 function Dashboard() {
   const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    setLoading(true);
-
-    fetch("http://localhost:5000/students")
-      .then((res) => res.json())
+    fetch(`${API_URL}/students`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch students");
+        }
+        return res.json();
+      })
       .then((data) => setStudents(data))
+      .catch((err) => {
+        console.error(err);
+        setStudents([]);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -25,7 +34,7 @@ function Dashboard() {
 
       <h2 className="dashboard-title">Dashboard</h2>
 
-      {/*  Cards */}
+      {/* Cards */}
       <div className="card-grid">
         <div className="card total">
           <h4>Total Students</h4>
@@ -40,18 +49,18 @@ function Dashboard() {
         </div>
       </div>
 
-      {/*  Recent Students */}
+      {/* Recent Students */}
       <div className="recent-box">
         <h3>Recent Students</h3>
 
-        {recentStudents.length === 0 ? (
+        {students.length === 0 && !loading ? (
           <p className="empty">No students found</p>
         ) : (
           <ul>
             {recentStudents.map((s) => (
               <li key={s.id}>
                 <span>{s.name}</span>
-                <small>{s.email}</small>
+                <small>{s.email || "No email"}</small>
               </li>
             ))}
           </ul>
